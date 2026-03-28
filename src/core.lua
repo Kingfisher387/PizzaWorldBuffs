@@ -260,6 +260,27 @@ function PWB.core.shouldAcceptNewTimer(faction, boss, h, m, witness, receivedFro
       -- Sender's server time doesn't match ours (more than 1 minute difference), don't trust this timer
       return false
     end
+    
+    -- Ajuster le timer avec le décalage serveur
+  local myH, myM = PWB.utils.getServerTime()
+  
+  if myH and myM then
+    local myTotal = myH * 60 + myM
+    local witnessTotal = witnessServerH * 60 + witnessServerM
+
+    local diff = myTotal - witnessTotal
+
+    -- Corrige le rollover minuit
+    if diff > 720 then diff = diff - 1440 end
+    if diff < -720 then diff = diff + 1440 end
+
+    -- Ajuste l'heure du timer
+    local timerTotal = h * 60 + m + diff
+
+    h = math.floor(timerTotal / 60) % 24
+    m = timerTotal % 60
+  end
+end
   else
     -- No server time provided, reject to be safe
     return false
